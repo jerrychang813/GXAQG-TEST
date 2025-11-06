@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>关系安全感测评 - GXAQG Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {font-family: "Microsoft Yahei", sans-serif; background: #f3f4f6; margin: 0; padding: 20px; color: #111827;}
+    h1, h2 {text-align: center; margin-bottom: 10px;}
+    .desc {text-align: center; color: #6b7280; margin-bottom: 20px;}
+    .card {background: #fff; max-width: 900px; margin: 0 auto 20px auto; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);}
+    .question {margin-bottom: 16px;}
+    .question-title {font-weight: 600; margin-bottom: 8px;}
+    .scale {display: flex; gap: 8px; flex-wrap: wrap;}
+    .scale label {background: #f9fafb; border: 1px solid #e5e7eb; padding: 6px 10px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px;}
+    button {display: block; margin: 24px auto; background: #2563eb; color: #fff; border: none; border-radius: 9999px; padding: 12px 30px; font-size: 16px; cursor: pointer;}
+    button:hover {background: #1d4ed8;}
+    #result {max-width: 900px; margin: 0 auto;}
+    .result-box {background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 20px; border-radius: 12px; margin-bottom: 20px;}
+    .subscore {background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 15px; margin-top: 10px;}
+  </style>
+</head>
+<body>
+  <h1>关系安全感测评（GXAQG Test）</h1>
+  <p class="desc">请以你最近的一段最重要的亲密关系为参考，1=完全不符合，5=非常符合</p>
+
+  <div id="form"></div>
+  <button id="submitBtn">提交测评</button>
+  <div id="result"></div>
+
+  <script>
+    const questions = {
+      A: ['当我情绪不好时，对方通常能觉察到。','我表达需求时，对方大多会认真对待。','我在这段关系里是“被听见”的。','我不会担心自己说了真话会被嫌烦。'],
+      B: ['我基本不担心他/她哪天突然不理我。','我感觉这段关系对他/她来说也是重要的。','我觉得我们之间是有未来规划的。','我不会经常去猜他/她到底想不想跟我在一起。'],
+      C: ['我相信他/她不会刻意对我隐瞒重要的事情。','我不会因为他/她和异性接触就立刻很没安全感。','我们之间出现误会时，可以通过沟通澄清。','我觉得我可以对他/她坦诚大部分真实想法。'],
+      D: ['在这段关系里，我觉得自己是值得被爱的。','我不用刻意讨好对方也能被喜欢。','我不会总觉得自己配不上他/她。（反向）','我相信即使我状态不好，他/她也不会立刻否定我。'],
+      E: ['即使吵架了，我也不担心他/她会立刻要分手。','我们可以在情绪下来之后好好谈。','关系里有分歧，不会让我觉得这段关系要完了。','吵架后我们能恢复到比较亲密的状态。']
+    };
+    const form = document.getElementById('form');
+    for (let [key, list] of Object.entries(questions)) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const h2 = document.createElement('h2');
+      h2.textContent = key + ' 区';
+      card.appendChild(h2);
+      list.forEach((q, i) => {
+        const id = key + (i + 1);
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `<div class='question-title'>${id}. ${q}</div><div class='scale' data-id='${id}'></div>`;
+        card.appendChild(div);
+      });
+      form.appendChild(card);
+    }
+    document.querySelectorAll('.scale').forEach(wrap => {
+      const id = wrap.getAttribute('data-id');
+      for (let i = 1; i <= 5; i++) {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio'; input.name = id; input.value = i;
+        label.appendChild(input); label.append(' ' + i);
+        wrap.appendChild(label);
+      }
+    });
+    function val(name){const el=document.querySelector(`input[name='${name}']:checked`);return el?Number(el.value):0;}
+    document.getElementById('submitBtn').addEventListener('click',()=>{
+      const A=val('A1')+val('A2')+val('A3')+val('A4');
+      const B=val('B1')+val('B2')+val('B3')+val('B4');
+      const C=val('C1')+val('C2')+val('C3')+val('C4');
+      const D=val('D1')+val('D2')+(6-val('D3'))+val('D4');
+      const E=val('E1')+val('E2')+val('E3')+val('E4');
+      const total=A+B+C+D+E;
+      let level='',advice='';
+      if(total>=80){level='高安全感型';advice='你在关系里能稳定感到被回应和被选择。';}
+      else if(total>=60){level='基本安全但有脆弱点';advice='整体不错，但有个别脆弱点需要关注。';}
+      else if(total>=40){level='不稳定安全感';advice='容易通过对方反应来验证自己价值，可练表达和信任。';}
+      else{level='高敏感型';advice='你可能处在持续的担忧中，需要先修复自我价值。';}
+      document.getElementById('result').innerHTML=`<div class='card result-box'><h2>你的安全感类型：${level}</h2><p>${advice}</p></div><div class='card subscore'><h3>各维度得分</h3><p>被回应感：${A}/20 ｜ 被选择感：${B}/20 ｜ 信任：${C}/20 ｜ 自我价值：${D}/20 ｜ 冲突安全感：${E}/20</p><p><strong>总分：${total}/100</strong></p></div>`;
+      window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    });
+  </script>
+</body>
+</html>
